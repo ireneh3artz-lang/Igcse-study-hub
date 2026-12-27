@@ -7,11 +7,13 @@
 <title>My IGCSE Study Hub</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
 :root{
-  --cream:#FAF6F2;--paper:#fffdfb;--pink:#F5D9E2;--rose:#D99CA9;
-  --brown:#5A4A42;--deep:#73584F;--muted:#9C8178;
-  --line:#eadbd5;--green:#78977c;--shadow:0 8px 28px #73584f12;
+ --cream:#FAF6F2;--paper:#fffdfb;--pink:#F5D9E2;
+ --rose:#D99CA9;--brown:#5A4A42;--deep:#73584F;
+ --muted:#9C8178;--line:#eadbd5;--green:#78977c;
+ --shadow:0 8px 28px #73584f12;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--cream);color:var(--brown);font-family:Poppins,sans-serif}
@@ -58,6 +60,15 @@ label{display:block;font-size:11px;color:var(--muted);margin:10px 0 5px}
 .chapterhead strong{font-size:13px}
 .chapter-actions{display:flex;gap:5px;flex-wrap:wrap}
 .chapter small{color:var(--muted);font-size:10px}
+.multi-select{border:1px solid var(--line);border-radius:12px;background:white;padding:10px;max-height:250px;overflow:auto}
+.pick-row{display:flex;gap:9px;align-items:flex-start;padding:8px 4px;border-bottom:1px solid #f4ece8;font-size:12px}
+.pick-row:last-child{border:0}
+.pick-row input{width:auto;margin:2px 0 0}
+.pick-row span{flex:1}
+.selection-tools{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.subtopic-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,170px) auto;gap:8px;align-items:center;padding:8px 0 0 10px}
+.subtopic-line small{font-size:11px}
+.subtopic-line select{padding:7px;font-size:11px}
 #timerDisplay{font-family:"Cormorant Garamond",serif;font-size:66px;text-align:center;margin:15px 0}
 .timer-ring{width:230px;height:230px;border-radius:50%;border:8px solid #f2dce2;margin:15px auto;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#fffaf8}
 .timer-ring small{color:var(--muted)}
@@ -65,12 +76,16 @@ label{display:block;font-size:11px;color:var(--muted);margin:10px 0 5px}
 .empty{font-size:12px;color:var(--muted);padding:12px 0}
 footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
 @media(max-width:600px){
- .brand{font-size:30px}header{padding:20px 5%}
+ .brand{font-size:30px}
+ header{padding:20px 5%}
  .timer-ring{width:205px;height:205px}
  .stat{font-size:29px}
+ .subtopic-line{grid-template-columns:1fr}
+ .subtopic-line select{max-width:190px}
 }
 </style>
 </head>
+
 <body>
 <header>
  <div class="topline">
@@ -91,30 +106,36 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
 </nav>
 
 <main>
+
 <section class="page active" id="dashboard">
  <h1>Welcome back ♡</h1>
  <p class="subtle" id="todayLine"></p>
+
  <div class="grid" style="margin-top:18px">
   <div class="card">
    <div class="stat" id="streak">0 ✨</div>
    <div class="statlabel">Current study streak</div>
    <p class="subtle" id="streakNote">Every new study day counts.</p>
   </div>
+
   <div class="card">
    <div class="stat" id="completedCount">0</div>
    <div class="statlabel">Tasks completed today</div>
   </div>
+
   <div class="card">
    <div class="stat" id="totalCount">0%</div>
-   <div class="statlabel">Overall syllabus progress</div>
+   <div class="statlabel">Overall planner task completion</div>
    <div class="progress"><span id="overallBar" style="width:0%"></span></div>
   </div>
  </div>
+
  <div class="card">
   <h2>Today's plan</h2>
   <div id="todayTasks"></div>
   <button class="secondary small" onclick="showPage('planner')">Open my planner →</button>
  </div>
+
  <div class="card">
   <h2>A little reminder</h2>
   <p class="subtle">You don't have to finish everything in one day. Focus on understanding, practise recalling what you learn, and give yourself room to improve.</p>
@@ -123,35 +144,75 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
 
 <section class="page" id="planner">
  <h1>Daily planner</h1>
- <p class="subtle">Choose what you're studying, when you're doing it, and how you'll learn it.</p>
+ <p class="subtle">Choose one or several subtopics for a study session. Each subtopic still keeps its own progress and strength rating.</p>
+
  <div class="card">
   <h2>Add a study task</h2>
-  <label>Subject</label><select id="pSubject"></select>
-  <label>Chapter or topic</label><select id="pChapter"></select>
-  <label>Subtopic (optional)</label><select id="pSubtopic"></select>
-  <div class="row">
-   <div><label>Date</label><input id="pDate" type="date"></div>
-   <div><label>Start time</label><input id="pTime" type="time" value="09:00"></div>
+
+  <label>Subject</label>
+  <select id="pSubject"></select>
+
+  <label>Chapter or topic</label>
+  <select id="pChapter"></select>
+
+  <label>Subtopics — select as many as you want</label>
+
+  <div class="selection-tools">
+   <button type="button" class="secondary small" onclick="selectAllSubtopics(true)">Select all in chapter</button>
+   <button type="button" class="secondary small" onclick="selectAllSubtopics(false)">Clear selection</button>
   </div>
+
+  <div id="pSubtopics" class="multi-select">
+   <div class="empty">Choose a chapter first.</div>
+  </div>
+
+  <p class="subtle" id="selectionCount">No subtopics selected. Leave them unselected to plan the whole chapter.</p>
+
   <div class="row">
-   <div><label>Study method</label>
+   <div>
+    <label>Date</label>
+    <input id="pDate" type="date">
+   </div>
+   <div>
+    <label>Start time</label>
+    <input id="pTime" type="time" value="09:00">
+   </div>
+  </div>
+
+  <div class="row">
+   <div>
+    <label>Study method</label>
     <select id="pMethod">
-     <option>Video lesson</option><option>Read notes</option>
-     <option>Active recall</option><option>PMT practice</option>
-     <option>Past paper</option><option>Revision</option>
+     <option>Video lesson</option>
+     <option>Read notes</option>
+     <option>Active recall</option>
+     <option>PMT practice</option>
+     <option>Past paper</option>
+     <option>Revision</option>
      <option>Teach it aloud</option>
     </select>
    </div>
-   <div><label>Duration</label>
+
+   <div>
+    <label>Duration</label>
     <select id="pDuration">
-     <option value="30">30 minutes</option><option value="60" selected>1 hour</option>
-     <option value="90">1 hour 30 minutes</option><option value="120">2 hours</option>
+     <option value="30">30 minutes</option>
+     <option value="60" selected>1 hour</option>
+     <option value="90">1 hour 30 minutes</option>
+     <option value="120">2 hours</option>
     </select>
    </div>
   </div>
-  <label>Notes (optional)</label><textarea id="pNotes" rows="2" placeholder="What do you want to remember?"></textarea>
-  <br><br><button class="primary" onclick="addTask()">Add to my planner</button>
+
+  <label>Notes (optional)</label>
+  <textarea id="pNotes" rows="2" placeholder="What do you want to remember?"></textarea>
+
+  <br><br>
+  <button class="primary" onclick="addTask()">Add selected to one study session</button>
+
+  <p class="subtle">To schedule subtopics separately, select one (or a different group) and add it as its own task with its own date and time.</p>
  </div>
+
  <div class="card">
   <div class="row">
    <h2 style="flex:2">My tasks</h2>
@@ -163,16 +224,23 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
 
 <section class="page" id="syllabus">
  <h1>My syllabus</h1>
- <p class="subtle">Your subject outlines are already here. Edit them to match your teacher's chapter order.</p>
+ <p class="subtle">Track each subtopic separately. Strength ratings are saved individually.</p>
+
  <div class="card">
-  <label>Choose a subject</label><select id="sSubject" onchange="renderSyllabus()"></select>
+  <label>Choose a subject</label>
+  <select id="sSubject" onchange="renderSyllabus()"></select>
+
   <div class="row" style="margin-top:12px">
    <div><span class="pill" id="subjectCode"></span></div>
-   <div style="text-align:right"><button class="secondary small" onclick="addChapter()">+ Add chapter</button></div>
+   <div style="text-align:right">
+    <button class="secondary small" onclick="addChapter()">+ Add chapter</button>
+   </div>
   </div>
+
   <div id="chapterList"></div>
-  <p class="subtle">Use the edit buttons to rename or remove topics. You can also add subtopics to any chapter.</p>
+  <p class="subtle">Strength is your confidence in each subtopic. Updating one does not change the others.</p>
  </div>
+
  <div class="card">
   <h2>Find PMT resources</h2>
   <p class="subtle">Choose a chapter above, then use its PMT search link to look for matching revision resources.</p>
@@ -183,341 +251,985 @@ footer{text-align:center;color:var(--muted);font-size:10px;padding:25px}
 <section class="page" id="timer">
  <h1>Study timer</h1>
  <p class="subtle">A focused session, followed by a proper break.</p>
+
  <div class="card" style="text-align:center">
   <div class="row">
    <button class="secondary" onclick="setTimerMode('study')">Study session</button>
    <button class="secondary" onclick="setTimerMode('break')">Break time</button>
   </div>
+
   <div class="timer-ring">
    <small id="timerMode">STUDY SESSION</small>
    <div id="timerDisplay">60:00</div>
    <small id="timerStatus">Ready when you are</small>
   </div>
+
   <div class="row">
-   <div><label>Minutes</label><input id="timerMinutes" type="number" min="1" max="180" value="60"></div>
-   <div style="display:flex;align-items:end"><button class="secondary" style="width:100%" onclick="applyTimer()">Set time</button></div>
+   <div>
+    <label>Minutes</label>
+    <input id="timerMinutes" type="number" min="1" max="180" value="60">
+   </div>
+   <div style="display:flex;align-items:end">
+    <button class="secondary" style="width:100%" onclick="applyTimer()">Set time</button>
+   </div>
   </div>
+
   <div class="row" style="justify-content:center;margin-top:14px">
    <button class="primary" onclick="startTimer()">Start</button>
    <button class="secondary" onclick="pauseTimer()">Pause</button>
    <button class="secondary" onclick="resetTimer()">Reset</button>
   </div>
  </div>
+
  <div class="card">
   <h2>Study reminders</h2>
   <p class="subtle">Allow notifications if you'd like a reminder while this page is open.</p>
-  <label>Reminder message</label><input id="reminderText" value="Time for your study session!">
-  <label>Remind me at</label><input type="datetime-local" id="reminderAt">
-  <br><br><button class="primary" onclick="scheduleReminder()">Set reminder</button>
+
+  <label>Reminder message</label>
+  <input id="reminderText" value="Time for your study session!">
+
+  <label>Remind me at</label>
+  <input type="datetime-local" id="reminderAt">
+
+  <br><br>
+  <button class="primary" onclick="scheduleReminder()">Set reminder</button>
   <button class="secondary" onclick="requestNotifications()">Allow notifications</button>
+
   <p class="subtle" id="reminderStatus"></p>
-  <div class="notice">Important: GitHub Pages by itself cannot reliably send scheduled notifications after the website has been closed. Reminders can work while the page is open. If you close the page, the browser may pause its timer. A true background push reminder needs a separate push-notification service.</div>
+
+  <div class="notice">Important: GitHub Pages by itself cannot reliably send scheduled notifications after the website has been closed. Reminders can work while the page is open.</div>
  </div>
 </section>
 
 <section class="page" id="settings">
  <h1>Settings</h1>
+
  <div class="card">
   <h2>Your study preferences</h2>
   <p class="subtle">Your progress is saved in this browser on this device.</p>
+
   <button class="secondary" onclick="exportData()">Export my study data</button>
-  <label>Import a previous backup</label><input type="file" id="importFile" accept=".json" onchange="importData(event)">
+
+  <label>Import a previous backup</label>
+  <input type="file" id="importFile" accept=".json" onchange="importData(event)">
+
   <p class="subtle">Export a backup before clearing your browser data or changing devices.</p>
  </div>
+
  <div class="card">
   <h2>Reset options</h2>
   <p class="subtle">Resetting removes saved progress from this browser.</p>
   <button class="danger small" onclick="resetProgress()">Reset all saved data</button>
  </div>
 </section>
+
 </main>
+
 <footer>Made for steady progress, not perfection ♡</footer>
 
 <script>
 const KEY="igcse_study_hub_v6";
+
 const initialSubjects={
  physics:{name:"Physics",code:"0625",chapters:[
-  "1. Motion, forces and energy","2. Thermal physics","3. Waves","4. Electricity and magnetism","5. Nuclear physics","6. Space physics","7. Experimental techniques and investigations"
+  "1. Motion, forces and energy",
+  "2. Thermal physics",
+  "3. Waves",
+  "4. Electricity and magnetism",
+  "5. Nuclear physics",
+  "6. Space physics",
+  "7. Experimental techniques and investigations"
  ]},
+
  chemistry:{name:"Chemistry",code:"0620",chapters:[
-  "1. States of matter","2. Atoms, elements and compounds","3. Stoichiometry","4. Electrochemistry","5. Chemical energetics","6. Chemical reactions","7. Acids, bases and salts","8. The Periodic Table","9. Metals","10. Chemistry of the environment","11. Organic chemistry","12. Experimental techniques and chemical analysis"
+  "1. States of matter",
+  "2. Atoms, elements and compounds",
+  "3. Stoichiometry",
+  "4. Electrochemistry",
+  "5. Chemical energetics",
+  "6. Chemical reactions",
+  "7. Acids, bases and salts",
+  "8. The Periodic Table",
+  "9. Metals",
+  "10. Chemistry of the environment",
+  "11. Organic chemistry",
+  "12. Experimental techniques and chemical analysis"
  ]},
+
  biology:{name:"Biology",code:"0610",chapters:[
-  "1. Characteristics and classification of living organisms","2. Organisation of the organism","3. Movement into and out of cells","4. Biological molecules","5. Enzymes","6. Plant nutrition","7. Human nutrition","8. Transport in plants","9. Transport in animals","10. Diseases and immunity","11. Gas exchange in humans","12. Respiration","13. Excretion in humans","14. Coordination and response","15. Drugs","16. Reproduction","17. Inheritance","18. Variation and selection","19. Organisms and their environment","20. Human influences on ecosystems","21. Biotechnology and genetic modification"
+  "1. Characteristics and classification of living organisms",
+  "2. Organisation of the organism",
+  "3. Movement into and out of cells",
+  "4. Biological molecules",
+  "5. Enzymes",
+  "6. Plant nutrition",
+  "7. Human nutrition",
+  "8. Transport in plants",
+  "9. Transport in animals",
+  "10. Diseases and immunity",
+  "11. Gas exchange in humans",
+  "12. Respiration",
+  "13. Excretion in humans",
+  "14. Coordination and response",
+  "15. Drugs",
+  "16. Reproduction",
+  "17. Inheritance",
+  "18. Variation and selection",
+  "19. Organisms and their environment",
+  "20. Human influences on ecosystems",
+  "21. Biotechnology and genetic modification"
  ]},
+
  geography:{name:"Geography",code:"0460",chapters:[
-  "1. Population dynamics","2. Migration","3. Settlement","4. Earth's natural systems","5. The natural environment: rivers","6. The natural environment: coasts","7. Weather, climate and natural vegetation","8. Development","9. Economic activities","10. Environmental risks and management","11. Human interactions with the environment"
+  "1. Changing river environments",
+  "2. Changing coastal environments",
+  "3. Changing ecosystems",
+  "4. Tectonic hazards",
+  "5. Climate change",
+  "6. Changing populations",
+  "7. Changing towns and cities",
+  "8. Development",
+  "9. Changing economies",
+  "10. Resource provision",
+  "11. Geographical skills and investigations"
  ]},
+
  economics:{name:"Economics",code:"0455",chapters:[
-  "1. The basic economic problem","2. The allocation of resources","3. Microeconomic decision makers","4. Government and the macroeconomy","5. Economic development","6. International trade and globalisation"
+  "1. The basic economic problem",
+  "2. The allocation of resources",
+  "3. Microeconomic decision makers",
+  "4. Government and the macroeconomy",
+  "5. Economic development",
+  "6. International trade and globalisation"
  ]},
+
  maths:{name:"Mathematics Extended",code:"0580",chapters:[
-  "1. Number","2. Algebra and graphs","3. Coordinate geometry","4. Geometry","5. Mensuration","6. Trigonometry","7. Transformations and vectors","8. Probability","9. Statistics","10. Functions","11. Sets and sequences"
+  "1. Number",
+  "2. Algebra and graphs",
+  "3. Coordinate geometry",
+  "4. Geometry",
+  "5. Mensuration",
+  "6. Trigonometry",
+  "7. Transformations and vectors",
+  "8. Probability",
+  "9. Statistics",
+  "10. Functions",
+  "11. Sets and sequences"
  ]},
+
  english:{name:"English Language",code:"IGCSE",chapters:[
-  "1. Reading skills","2. Writer's effects and language analysis","3. Summary writing","4. Directed writing","5. Descriptive writing","6. Narrative writing","7. Editing and accuracy"
+  "1. Reading skills",
+  "2. Writer's effects and language analysis",
+  "3. Summary writing",
+  "4. Directed writing",
+  "5. Descriptive writing",
+  "6. Narrative writing",
+  "7. Editing and accuracy"
  ]}
 };
-// A few examples of selectable subtopics. Add or edit these to match your class syllabus.
+
+// Selectable syllabus subtopics
 const subtopicSeeds={
+
  physics:{
-  "1. Motion, forces and energy":["1.1 Physical quantities and measurement","1.2 Motion","1.3 Mass and weight","1.4 Density","1.5 Forces","1.6 Momentum","1.7 Energy, work and power","1.8 Pressure"],
-  "2. Thermal physics":["2.1 States of matter","2.2 Particle model","2.3 Thermal properties","2.4 Transfer of thermal energy"],
-  "3. Waves":["3.1 General wave properties","3.2 Light","3.3 Sound"],
-  "4. Electricity and magnetism":["4.1 Simple phenomena of magnetism","4.2 Electrical quantities","4.3 Electric circuits","4.4 Electromagnetic effects"]
+  "1. Motion, forces and energy":[
+   "1.1 Physical quantities and measurement",
+   "1.2 Motion",
+   "1.3 Mass and weight",
+   "1.4 Density",
+   "1.5 Forces",
+   "1.6 Momentum",
+   "1.7 Energy, work and power",
+   "1.8 Pressure"
+  ],
+  "2. Thermal physics":[
+   "2.1 States of matter",
+   "2.2 Particle model",
+   "2.3 Thermal properties",
+   "2.4 Transfer of thermal energy"
+  ],
+  "3. Waves":[
+   "3.1 General wave properties",
+   "3.2 Light",
+   "3.3 Sound"
+  ],
+  "4. Electricity and magnetism":[
+   "4.1 Simple phenomena of magnetism",
+   "4.2 Electrical quantities",
+   "4.3 Electric circuits",
+   "4.4 Electromagnetic effects"
+  ]
  },
+
  biology:{
-  "2. Organisation of the organism":["2.1 Cell structure","2.2 Levels of organisation","2.3 Size of specimens"],
-  "3. Movement into and out of cells":["3.1 Diffusion","3.2 Osmosis","3.3 Active transport"],
-  "4. Biological molecules":["4.1 Biological molecules","4.2 Food tests"],
-  "5. Enzymes":["5.1 Enzyme action","5.2 Factors affecting enzyme activity"]
+  "2. Organisation of the organism":[
+   "2.1 Cell structure",
+   "2.2 Levels of organisation",
+   "2.3 Size of specimens"
+  ],
+  "3. Movement into and out of cells":[
+   "3.1 Diffusion",
+   "3.2 Osmosis",
+   "3.3 Active transport"
+  ],
+  "4. Biological molecules":[
+   "4.1 Biological molecules",
+   "4.2 Food tests"
+  ],
+  "5. Enzymes":[
+   "5.1 Enzyme action",
+   "5.2 Factors affecting enzyme activity"
+  ]
  },
+
  chemistry:{
-  "1. States of matter":["1.1 Solids, liquids and gases","1.2 Changes of state","1.3 Diffusion"],
-  "2. Atoms, elements and compounds":["2.1 Elements, compounds and mixtures","2.2 Atomic structure","2.3 Isotopes","2.4 Ions and ionic bonding","2.5 Covalent bonding","2.6 Metallic bonding"],
-  "3. Stoichiometry":["3.1 Formulae","3.2 Equations","3.3 Relative masses","3.4 The mole"]
+  "1. States of matter":[
+   "1.1 Solids, liquids and gases",
+   "1.2 Changes of state",
+   "1.3 Diffusion"
+  ],
+  "2. Atoms, elements and compounds":[
+   "2.1 Elements, compounds and mixtures",
+   "2.2 Atomic structure",
+   "2.3 Isotopes",
+   "2.4 Ions and ionic bonding",
+   "2.5 Covalent bonding",
+   "2.6 Metallic bonding"
+  ],
+  "3. Stoichiometry":[
+   "3.1 Formulae",
+   "3.2 Equations",
+   "3.3 Relative masses",
+   "3.4 The mole"
+  ]
  },
+
  economics:{
-  "2. The allocation of resources":["2.1 The role of markets","2.2 Demand","2.3 Supply","2.4 Price determination","2.5 Price changes","2.6 Price elasticity of demand","2.7 Price elasticity of supply","2.8 Market economic system","2.9 Market failure","2.10 Mixed and planned economies"]
+  "2. The allocation of resources":[
+   "2.1 The role of markets",
+   "2.2 Demand",
+   "2.3 Supply",
+   "2.4 Price determination",
+   "2.5 Price changes",
+   "2.6 Price elasticity of demand",
+   "2.7 Price elasticity of supply",
+   "2.8 Market economic system",
+   "2.9 Market failure",
+   "2.10 Mixed and planned economies"
+  ]
+ },
+
+ geography:{
+  "1. Changing river environments":[
+   "1.1 Hydrological characteristics and drainage basin processes",
+   "1.2 River landforms",
+   "1.3 Rivers: opportunities, hazards and management"
+  ],
+  "2. Changing coastal environments":[
+   "2.1 Physical processes that shape the coast",
+   "2.2 Coastal landforms",
+   "2.3 Coastal opportunities, hazards and management"
+  ],
+  "3. Changing ecosystems":[
+   "3.1 Characteristics of the Antarctic ecosystem",
+   "3.2 Threats to Antarctica and management",
+   "3.3 Characteristics of the tropical rainforest ecosystem",
+   "3.4 Threats to tropical rainforests and management"
+  ],
+  "4. Tectonic hazards":[
+   "4.1 Earth's structure and distribution of earthquakes and volcanoes",
+   "4.2 Processes and features of earthquakes and volcanoes",
+   "4.3 Impacts of tectonic hazards",
+   "4.4 Managing the impacts of tectonic hazards"
+  ],
+  "5. Climate change":[
+   "5.1 Natural and human causes of climate change",
+   "5.2 Impacts of climate change",
+   "5.3 Responses to climate change"
+  ],
+  "6. Changing populations":[
+   "6.1 Population growth and decline",
+   "6.2 Changing population structures",
+   "6.3 Causes and impacts of international migration"
+  ],
+  "7. Changing towns and cities":[
+   "7.1 Where people live",
+   "7.2 Opportunities and challenges of urbanisation",
+   "7.3 Management of urban growth"
+  ],
+  "8. Development":[
+   "8.1 Measuring development",
+   "8.2 Uneven development",
+   "8.3 Achieving sustainable development"
+  ],
+  "9. Changing economies":[
+   "9.1 Changing employment structures",
+   "9.2 Globalisation and transnational corporations",
+   "9.3 Tourism as a growing industry"
+  ],
+  "10. Resource provision":[
+   "10.1 How food is produced",
+   "10.2 Global patterns of food supply and demand",
+   "10.3 Challenges of food supply",
+   "10.4 How energy is produced",
+   "10.5 Global patterns of energy supply and demand",
+   "10.6 Impacts of energy production"
+  ],
+  "11. Geographical skills and investigations":[
+   "Cartographic skills and map interpretation",
+   "Graphical skills and data presentation",
+   "GIS and image interpretation",
+   "Mathematical and statistical skills",
+   "Fieldwork skills and techniques",
+   "Geographical enquiry and investigation"
+  ]
  }
 };
 
 function freshData(){
  const subjects=JSON.parse(JSON.stringify(initialSubjects));
+
  Object.keys(subjects).forEach(id=>{
   subjects[id].chapters=subjects[id].chapters.map((name,i)=>({
-   id:id+"_"+i,name,subtopics:(subtopicSeeds[id]&&subtopicSeeds[id][name]||[]).map((s,j)=>({id:id+"_"+i+"_s"+j,name:s}))
+   id:id+"_"+i,
+   name,
+   subtopics:(subtopicSeeds[id]?.[name]||[]).map((s,j)=>({
+    id:id+"_"+i+"_s"+j,
+    name:s,
+    strength:"Not rated"
+   }))
   }));
  });
- return {subjects,tasks:[],studyDays:[],completedIds:[]};
+
+ return {
+  subjects,
+  tasks:[],
+  studyDays:[],
+  completedIds:[],
+  geographyVersion:"2027-2029"
+ };
 }
+
 let data;
-try{data=JSON.parse(localStorage.getItem(KEY))||freshData()}catch(e){data=freshData()}
-function save(){localStorage.setItem(KEY,JSON.stringify(data))}
-function today(){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Lagos",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())}
-function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+try{
+ data=JSON.parse(localStorage.getItem(KEY))||freshData();
+}catch(e){
+ data=freshData();
+}
+
+if(!data.subjects)data=freshData();
+if(!Array.isArray(data.tasks))data.tasks=[];
+if(!Array.isArray(data.studyDays))data.studyDays=[];
+if(!Array.isArray(data.completedIds))data.completedIds=[];
+
+// One-time Geography refresh.
+// Preserves planner tasks, study history and all other subjects.
+if(data.geographyVersion!=="2027-2029"){
+ data.subjects.geography=freshData().subjects.geography;
+ data.geographyVersion="2027-2029";
+}
+
+Object.values(data.subjects).forEach(s=>
+ (s.chapters||[]).forEach(c=>
+  (c.subtopics||[]).forEach(st=>{
+   if(!st.strength)st.strength="Not rated";
+  })
+ )
+);
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(data));
+}
+
+function today(){
+ return new Intl.DateTimeFormat("en-CA",{
+  timeZone:"Africa/Lagos",
+  year:"numeric",month:"2-digit",day:"2-digit"
+ }).format(new Date());
+}
+
+function escapeHTML(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
 function subjectIds(){return Object.keys(data.subjects)}
 function getSubject(id){return data.subjects[id]}
+
 function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
- document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ document.querySelectorAll(".page").forEach(p=>
+  p.classList.toggle("active",p.id===id)
+ );
+ document.querySelectorAll("nav button").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===id)
+ );
+
  if(id==="dashboard")renderDashboard();
  if(id==="planner")renderTasks();
  if(id==="syllabus")renderSyllabus();
 }
-document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+document.querySelectorAll("nav button").forEach(b=>
+ b.addEventListener("click",()=>showPage(b.dataset.page))
+);
 
 function updateClock(){
  const now=new Date();
- document.getElementById("clock").textContent=new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",weekday:"short",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(now)+" WAT";
- document.getElementById("todayLine").textContent=new Intl.DateTimeFormat("en-NG",{timeZone:"Africa/Lagos",weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(now);
+
+ document.getElementById("clock").textContent=
+ new Intl.DateTimeFormat("en-NG",{
+  timeZone:"Africa/Lagos",
+  weekday:"short",day:"numeric",month:"short",year:"numeric",
+  hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true
+ }).format(now)+" WAT";
+
+ document.getElementById("todayLine").textContent=
+ new Intl.DateTimeFormat("en-NG",{
+  timeZone:"Africa/Lagos",
+  weekday:"long",day:"numeric",month:"long",year:"numeric"
+ }).format(now);
 }
-setInterval(updateClock,1000);updateClock();
+
+setInterval(updateClock,1000);
+updateClock();
 
 function fillSubjectSelect(id){
- const el=document.getElementById(id);
- el.innerHTML=subjectIds().map(s=>`<option value="${s}">${escapeHTML(data.subjects[s].name)}</option>`).join("");
+ document.getElementById(id).innerHTML=subjectIds().map(s=>
+  `<option value="${s}">${escapeHTML(data.subjects[s].name)}</option>`
+ ).join("");
 }
-fillSubjectSelect("pSubject");fillSubjectSelect("sSubject");
+
+fillSubjectSelect("pSubject");
+fillSubjectSelect("sSubject");
+
 document.getElementById("pDate").value=today();
 document.getElementById("filterDate").value=today();
 
 function updatePlannerChapters(){
- const sid=document.getElementById("pSubject").value,s=getSubject(sid);
- document.getElementById("pChapter").innerHTML=s.chapters.map(c=>`<option value="${c.id}">${escapeHTML(c.name)}</option>`).join("");
+ const sid=document.getElementById("pSubject").value;
+ const s=getSubject(sid);
+
+ document.getElementById("pChapter").innerHTML=s.chapters.map(c=>
+  `<option value="${c.id}">${escapeHTML(c.name)}</option>`
+ ).join("");
+
  updatePlannerSubtopics();
 }
+
 function updatePlannerSubtopics(){
- const sid=document.getElementById("pSubject").value,cid=document.getElementById("pChapter").value;
+ const sid=document.getElementById("pSubject").value;
+ const cid=document.getElementById("pChapter").value;
  const c=getSubject(sid).chapters.find(x=>x.id===cid);
- const el=document.getElementById("pSubtopic");
- el.innerHTML='<option value="">Whole chapter</option>'+(c?c.subtopics.map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join(""):"");
+ const el=document.getElementById("pSubtopics");
+
+ if(!c||!c.subtopics.length){
+  el.innerHTML='<div class="empty">No subtopics listed. This task will cover the whole chapter.</div>';
+  updateSelectionCount();
+  return;
+ }
+
+ el.innerHTML=c.subtopics.map(st=>`
+  <label class="pick-row">
+   <input type="checkbox" class="subtopic-pick" value="${escapeHTML(st.id)}" onchange="updateSelectionCount()">
+   <span>${escapeHTML(st.name)}</span>
+  </label>
+ `).join("");
+
+ updateSelectionCount();
 }
+
+function selectedSubtopicIds(){
+ return [...document.querySelectorAll(".subtopic-pick:checked")].map(x=>x.value);
+}
+
+function selectAllSubtopics(checked){
+ document.querySelectorAll(".subtopic-pick").forEach(x=>x.checked=checked);
+ updateSelectionCount();
+}
+
+function updateSelectionCount(){
+ const n=selectedSubtopicIds().length;
+ const el=document.getElementById("selectionCount");
+
+ if(!el)return;
+
+ el.textContent=n
+  ?`${n} subtopic${n===1?"":"s"} selected for one study session.`
+  :"No subtopics selected. Leave them unselected to plan the whole chapter.";
+}
+
 document.getElementById("pSubject").addEventListener("change",updatePlannerChapters);
 document.getElementById("pChapter").addEventListener("change",updatePlannerSubtopics);
+
 updatePlannerChapters();
 
 function addTask(){
- const sid=document.getElementById("pSubject").value,cid=document.getElementById("pChapter").value;
+ const sid=document.getElementById("pSubject").value;
+ const cid=document.getElementById("pChapter").value;
  const c=getSubject(sid).chapters.find(x=>x.id===cid);
- const sub=c.subtopics.find(x=>x.id===document.getElementById("pSubtopic").value);
+ const ids=selectedSubtopicIds();
+
+ const chosen=c.subtopics.filter(st=>ids.includes(st.id));
+
  const task={
   id:"task_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
-  subject:sid,chapter:cid,chapterName:c.name,subtopic:sub?sub.name:"",
-  date:document.getElementById("pDate").value,time:document.getElementById("pTime").value,
+  subject:sid,
+  chapter:cid,
+  chapterName:c.name,
+  subtopicIds:chosen.map(st=>st.id),
+  subtopics:chosen.map(st=>st.name),
+  subtopic:chosen.length?chosen.map(st=>st.name).join(" + "):"",
+  date:document.getElementById("pDate").value,
+  time:document.getElementById("pTime").value,
   method:document.getElementById("pMethod").value,
   duration:Number(document.getElementById("pDuration").value),
-  notes:document.getElementById("pNotes").value,done:false
+  notes:document.getElementById("pNotes").value,
+  done:false
  };
- if(!task.date){alert("Please choose a date.");return}
- data.tasks.push(task);save();document.getElementById("pNotes").value="";renderTasks();renderDashboard();
+
+ if(!task.date){
+  alert("Please choose a date.");
+  return;
+ }
+
+ data.tasks.push(task);
+ save();
+
+ document.getElementById("pNotes").value="";
+ document.querySelectorAll(".subtopic-pick").forEach(x=>x.checked=false);
+
+ updateSelectionCount();
+ renderTasks();
+ renderDashboard();
 }
-function taskTitle(t){return escapeHTML(t.subtopic||t.chapterName)}
+
+function taskTitle(t){
+ return escapeHTML(t.subtopic||t.chapterName);
+}
+
 function renderTasks(){
  const date=document.getElementById("filterDate").value||today();
- const tasks=data.tasks.filter(t=>t.date===date).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+
+ const tasks=data.tasks.filter(t=>t.date===date)
+  .sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+
  const el=document.getElementById("taskList");
- if(!tasks.length){el.innerHTML='<div class="empty">No tasks planned for this date yet.</div>';return}
+
+ if(!tasks.length){
+  el.innerHTML='<div class="empty">No tasks planned for this date yet.</div>';
+  return;
+ }
+
  el.innerHTML=tasks.map(t=>`
- <div class="task ${t.done?"done":""}">
-  <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}',this.checked)">
-  <div style="flex:1">
-   <div class="taskname"><strong>${taskTitle(t)}</strong></div>
-   <div class="subtle">${escapeHTML(getSubject(t.subject)?.name||t.subject)} · ${escapeHTML(t.time)} · ${t.duration} min</div>
-   <div class="subtle">${escapeHTML(t.method)} ${t.notes?"· "+escapeHTML(t.notes):""}</div>
+  <div class="task ${t.done?"done":""}">
+   <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}',this.checked)">
+
+   <div style="flex:1">
+    <div class="taskname"><strong>${taskTitle(t)}</strong></div>
+    <div class="subtle">${escapeHTML(getSubject(t.subject)?.name||t.subject)} · ${escapeHTML(t.time)} · ${t.duration} min</div>
+    <div class="subtle">${escapeHTML(t.method)} ${t.notes?"· "+escapeHTML(t.notes):""}</div>
+   </div>
+
+   <button class="secondary small" onclick="deleteTask('${t.id}')">Delete</button>
   </div>
-  <button class="secondary small" onclick="deleteTask('${t.id}')">Delete</button>
- </div>`).join("");
+ `).join("");
 }
+
 function toggleTask(id,done){
- const t=data.tasks.find(x=>x.id===id);if(!t)return;
+ const t=data.tasks.find(x=>x.id===id);
+ if(!t)return;
+
  t.done=done;
- if(done&&!data.studyDays.includes(today()))data.studyDays.push(today());
- save();renderTasks();renderDashboard();
+
+ if(done&&!data.studyDays.includes(today())){
+  data.studyDays.push(today());
+ }
+
+ save();
+ renderTasks();
+ renderDashboard();
 }
-function deleteTask(id){data.tasks=data.tasks.filter(t=>t.id!==id);save();renderTasks();renderDashboard()}
+
+function deleteTask(id){
+ data.tasks=data.tasks.filter(t=>t.id!==id);
+ save();
+ renderTasks();
+ renderDashboard();
+}
 
 function renderDashboard(){
  const todays=data.tasks.filter(t=>t.date===today());
- document.getElementById("completedCount").textContent=todays.filter(t=>t.done).length;
- document.getElementById("todayTasks").innerHTML=todays.length?todays.map(t=>`
+
+ document.getElementById("completedCount").textContent=
+ todays.filter(t=>t.done).length;
+
+ document.getElementById("todayTasks").innerHTML=todays.length
+ ?todays.map(t=>`
   <div class="task ${t.done?"done":""}">
    <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask('${t.id}',this.checked)">
-   <div><div class="taskname"><strong>${taskTitle(t)}</strong></div><div class="subtle">${escapeHTML(getSubject(t.subject)?.name||t.subject)} · ${escapeHTML(t.time)} · ${escapeHTML(t.method)}</div></div>
-  </div>`).join(""):'<div class="empty">Nothing planned for today. You can add a task in your planner.</div>';
- const all=data.tasks.length,done=data.tasks.filter(t=>t.done).length;
+   <div>
+    <div class="taskname"><strong>${taskTitle(t)}</strong></div>
+    <div class="subtle">${escapeHTML(getSubject(t.subject)?.name||t.subject)} · ${escapeHTML(t.time)} · ${escapeHTML(t.method)}</div>
+   </div>
+  </div>
+ `).join("")
+ :'<div class="empty">Nothing planned for today. You can add a task in your planner.</div>';
+
+ const all=data.tasks.length;
+ const done=data.tasks.filter(t=>t.done).length;
  const pct=all?Math.round(done/all*100):0;
+
  document.getElementById("totalCount").textContent=pct+"%";
  document.getElementById("overallBar").style.width=pct+"%";
+
  const days=[...new Set(data.studyDays)].sort();
- let streak=0,check=new Date(today()+"T12:00:00");
  const daySet=new Set(days);
- while(daySet.has(dateString(check))){streak++;check.setDate(check.getDate()-1)}
+
+ let streak=0;
+ let check=new Date(today()+"T12:00:00");
+
+ while(daySet.has(dateString(check))){
+  streak++;
+  check.setDate(check.getDate()-1);
+ }
+
  document.getElementById("streak").textContent=streak+" ✨";
- document.getElementById("streakNote").textContent=streak? "Lovely consistency. Keep going at your own pace.":"Your next study day can start a new streak.";
+ document.getElementById("streakNote").textContent=streak
+  ?"Lovely consistency. Keep going at your own pace."
+  :"Your next study day can start a new streak.";
 }
-function dateString(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+
+function dateString(d){
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
 
 function renderSyllabus(){
- const sid=document.getElementById("sSubject").value,s=getSubject(sid);
+ const sid=document.getElementById("sSubject").value;
+ const s=getSubject(sid);
+
  if(!s)return;
+
  document.getElementById("subjectCode").textContent="Cambridge code: "+s.code;
+
  document.getElementById("chapterList").innerHTML=s.chapters.map(c=>`
   <div class="chapter">
    <div class="chapterhead">
     <strong>${escapeHTML(c.name)}</strong>
+
     <div class="chapter-actions">
      <button class="secondary small" onclick="renameChapter('${c.id}')">Edit</button>
      <button class="secondary small" onclick="addSubtopic('${c.id}')">+ Subtopic</button>
      <button class="danger small" onclick="removeChapter('${c.id}')">×</button>
     </div>
    </div>
-   ${c.subtopics.length?c.subtopics.map(st=>`
-    <div class="row" style="padding:7px 0 0 10px">
-     <small style="flex:1">${escapeHTML(st.name)}</small>
-     <button class="secondary small" onclick="renameSubtopic('${c.id}','${st.id}')">Edit</button>
-     <button class="danger small" onclick="removeSubtopic('${c.id}','${st.id}')">×</button>
-    </div>`).join(""):'<small>No subtopics added. You can study this as one whole chapter.</small>'}
-    <div style="margin-top:10px"><a href="${pmtUrl(s.name,c.name)}" target="_blank" rel="noopener" class="subtle">Find this topic on PMT ↗</a></div>
-  </div>`).join("");
+
+   ${c.subtopics.length
+    ?c.subtopics.map(st=>`
+     <div class="subtopic-line">
+      <small>${escapeHTML(st.name)}</small>
+
+      <select aria-label="Strength for ${escapeHTML(st.name)}" onchange="setStrength('${c.id}','${st.id}',this.value)">
+       <option ${st.strength==="Not rated"?"selected":""}>Not rated</option>
+       <option ${st.strength==="Need to learn"?"selected":""}>Need to learn</option>
+       <option ${st.strength==="Learning"?"selected":""}>Learning</option>
+       <option ${st.strength==="Getting there"?"selected":""}>Getting there</option>
+       <option ${st.strength==="Strong"?"selected":""}>Strong</option>
+      </select>
+
+      <span>
+       <button class="secondary small" onclick="renameSubtopic('${c.id}','${st.id}')">Edit</button>
+       <button class="danger small" onclick="removeSubtopic('${c.id}','${st.id}')">×</button>
+      </span>
+     </div>
+    `).join("")
+    :'<small>No subtopics added. You can study this as one whole chapter.</small>'
+   }
+
+   <div style="margin-top:10px">
+    <a href="${pmtUrl(s.name,c.name)}" target="_blank" rel="noopener" class="subtle">Find this topic on PMT ↗</a>
+   </div>
+  </div>
+ `).join("");
+
  const first=s.chapters[0];
- document.getElementById("pmtArea").innerHTML=first?`<a target="_blank" rel="noopener" href="${pmtUrl(s.name,first.name)}">Search PMT for ${escapeHTML(first.name)} ↗</a>`:"No chapters yet.";
+
+ document.getElementById("pmtArea").innerHTML=first
+  ?`<a target="_blank" rel="noopener" href="${pmtUrl(s.name,first.name)}">Search PMT for ${escapeHTML(first.name)} ↗</a>`
+  :"No chapters yet.";
 }
+
+function setStrength(cid,sid,value){
+ const s=getSubject(document.getElementById("sSubject").value);
+ const c=s.chapters.find(x=>x.id===cid);
+ const st=c.subtopics.find(x=>x.id===sid);
+
+ if(!st)return;
+
+ st.strength=value;
+ save();
+}
+
 function pmtUrl(subject,chapter){
- return "https://www.google.com/search?q="+encodeURIComponent("site:physicsandmathstutor.com "+subject+" IGCSE "+chapter+" revision");
+ return "https://www.google.com/search?q="+encodeURIComponent(
+  "site:physicsandmathstutor.com "+subject+" IGCSE "+chapter+" revision"
+ );
 }
+
 function addChapter(){
- const sid=document.getElementById("sSubject").value,name=prompt("Enter the chapter or topic name:");
+ const sid=document.getElementById("sSubject").value;
+ const name=prompt("Enter the chapter or topic name:");
+
  if(!name||!name.trim())return;
- getSubject(sid).chapters.push({id:"ch_"+Date.now(),name:name.trim(),subtopics:[]});save();renderSyllabus();updatePlannerChapters();
+
+ getSubject(sid).chapters.push({
+  id:"ch_"+Date.now(),
+  name:name.trim(),
+  subtopics:[]
+ });
+
+ save();
+ renderSyllabus();
+ updatePlannerChapters();
 }
+
 function renameChapter(id){
- const s=getSubject(document.getElementById("sSubject").value),c=s.chapters.find(x=>x.id===id);
- const n=prompt("Edit chapter name:",c.name);if(n&&n.trim()){c.name=n.trim();save();renderSyllabus();updatePlannerChapters()}
+ const s=getSubject(document.getElementById("sSubject").value);
+ const c=s.chapters.find(x=>x.id===id);
+ const n=prompt("Edit chapter name:",c.name);
+
+ if(n&&n.trim()){
+  c.name=n.trim();
+  save();
+  renderSyllabus();
+  updatePlannerChapters();
+ }
 }
+
 function removeChapter(id){
  if(!confirm("Remove this chapter from your syllabus? Existing planner tasks will remain."))return;
- const s=getSubject(document.getElementById("sSubject").value);s.chapters=s.chapters.filter(c=>c.id!==id);save();renderSyllabus();updatePlannerChapters();
-}
-function addSubtopic(id){
- const s=getSubject(document.getElementById("sSubject").value),c=s.chapters.find(x=>x.id===id);
- const n=prompt("Enter a subtopic name:");if(n&&n.trim()){c.subtopics.push({id:"sub_"+Date.now(),name:n.trim()});save();renderSyllabus();updatePlannerChapters()}
-}
-function renameSubtopic(cid,sid){
- const s=getSubject(document.getElementById("sSubject").value),c=s.chapters.find(x=>x.id===cid),st=c.subtopics.find(x=>x.id===sid);
- const n=prompt("Edit subtopic:",st.name);if(n&&n.trim()){st.name=n.trim();save();renderSyllabus();updatePlannerChapters()}
-}
-function removeSubtopic(cid,sid){
- const s=getSubject(document.getElementById("sSubject").value),c=s.chapters.find(x=>x.id===cid);
- c.subtopics=c.subtopics.filter(x=>x.id!==sid);save();renderSyllabus();updatePlannerChapters();
+
+ const s=getSubject(document.getElementById("sSubject").value);
+ s.chapters=s.chapters.filter(c=>c.id!==id);
+
+ save();
+ renderSyllabus();
+ updatePlannerChapters();
 }
 
-let timerMode="study",remaining=3600,timerInterval=null;
+function addSubtopic(id){
+ const s=getSubject(document.getElementById("sSubject").value);
+ const c=s.chapters.find(x=>x.id===id);
+ const n=prompt("Enter a subtopic name:");
+
+ if(n&&n.trim()){
+  c.subtopics.push({
+   id:"sub_"+Date.now(),
+   name:n.trim(),
+   strength:"Not rated"
+  });
+
+  save();
+  renderSyllabus();
+  updatePlannerChapters();
+ }
+}
+
+function renameSubtopic(cid,sid){
+ const s=getSubject(document.getElementById("sSubject").value);
+ const c=s.chapters.find(x=>x.id===cid);
+ const st=c.subtopics.find(x=>x.id===sid);
+ const n=prompt("Edit subtopic:",st.name);
+
+ if(n&&n.trim()){
+  st.name=n.trim();
+  save();
+  renderSyllabus();
+  updatePlannerChapters();
+ }
+}
+
+function removeSubtopic(cid,sid){
+ const s=getSubject(document.getElementById("sSubject").value);
+ const c=s.chapters.find(x=>x.id===cid);
+
+ c.subtopics=c.subtopics.filter(x=>x.id!==sid);
+
+ save();
+ renderSyllabus();
+ updatePlannerChapters();
+}
+
+// Timer
+let timerMode="study";
+let remaining=3600;
+let timerInterval=null;
+
 function setTimerMode(mode){
- timerMode=mode;document.getElementById("timerMode").textContent=mode==="study"?"STUDY SESSION":"BREAK TIME";
- document.getElementById("timerMinutes").value=mode==="study"?60:10;
+ timerMode=mode;
+
+ document.getElementById("timerMode").textContent=
+  mode==="study"?"STUDY SESSION":"BREAK TIME";
+
+ document.getElementById("timerMinutes").value=
+  mode==="study"?60:10;
+
  applyTimer();
 }
+
 function drawTimer(){
- const m=Math.floor(remaining/60),s=remaining%60;
- document.getElementById("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ const m=Math.floor(remaining/60);
+ const s=remaining%60;
+
+ document.getElementById("timerDisplay").textContent=
+  String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
 }
-function applyTimer(){pauseTimer();remaining=Math.max(1,Number(document.getElementById("timerMinutes").value)||1)*60;drawTimer();document.getElementById("timerStatus").textContent="Ready when you are"}
+
+function applyTimer(){
+ pauseTimer();
+
+ remaining=Math.max(1,Number(document.getElementById("timerMinutes").value)||1)*60;
+
+ drawTimer();
+ document.getElementById("timerStatus").textContent="Ready when you are";
+}
+
 function startTimer(){
  if(timerInterval)return;
+
  document.getElementById("timerStatus").textContent="You're doing great. Stay focused.";
+
  timerInterval=setInterval(()=>{
-  remaining--;drawTimer();
-  if(remaining<=0){pauseTimer();document.getElementById("timerStatus").textContent="Session complete! Take a little break ♡";notify("Your timer is finished!")}
+  remaining--;
+  drawTimer();
+
+  if(remaining<=0){
+   pauseTimer();
+   document.getElementById("timerStatus").textContent="Session complete! Take a little break ♡";
+   notify("Your timer is finished!");
+  }
  },1000);
 }
-function pauseTimer(){if(timerInterval){clearInterval(timerInterval);timerInterval=null}document.getElementById("timerStatus").textContent="Paused"}
-function resetTimer(){pauseTimer();applyTimer();document.getElementById("timerStatus").textContent="Ready when you are"}
+
+function pauseTimer(){
+ if(timerInterval){
+  clearInterval(timerInterval);
+  timerInterval=null;
+ }
+
+ document.getElementById("timerStatus").textContent="Paused";
+}
+
+function resetTimer(){
+ pauseTimer();
+ applyTimer();
+ document.getElementById("timerStatus").textContent="Ready when you are";
+}
+
 drawTimer();
 
+// Notifications
 async function requestNotifications(){
- if(!("Notification" in window)){document.getElementById("reminderStatus").textContent="This browser does not support notifications.";return}
+ if(!("Notification" in window)){
+  document.getElementById("reminderStatus").textContent="This browser does not support notifications.";
+  return;
+ }
+
  const p=await Notification.requestPermission();
- document.getElementById("reminderStatus").textContent=p==="granted"?"Notifications are enabled for this browser.":"Notifications were not enabled.";
+
+ document.getElementById("reminderStatus").textContent=
+  p==="granted"
+  ?"Notifications are enabled for this browser."
+  :"Notifications were not enabled.";
 }
+
 function notify(message){
- if("Notification" in window&&Notification.permission==="granted"&&document.visibilityState==="visible")new Notification("My Study Hub",{body:message});
- else alert(message);
+ if("Notification" in window&&Notification.permission==="granted"&&document.visibilityState==="visible"){
+  new Notification("My Study Hub",{body:message});
+ }else{
+  alert(message);
+ }
 }
+
 function scheduleReminder(){
  const value=document.getElementById("reminderAt").value;
- if(!value){alert("Choose a reminder date and time first.");return}
+
+ if(!value){
+  alert("Choose a reminder date and time first.");
+  return;
+ }
+
  const delay=new Date(value).getTime()-Date.now();
- if(delay<=0){alert("Please choose a future time.");return}
- if(delay>2147480000){alert("Please choose a reminder within about 24 days.");return}
+
+ if(delay<=0){
+  alert("Please choose a future time.");
+  return;
+ }
+
+ if(delay>2147480000){
+  alert("Please choose a reminder within about 24 days.");
+  return;
+ }
+
  const msg=document.getElementById("reminderText").value||"Time to study!";
- document.getElementById("reminderStatus").textContent="Reminder set while this page remains open.";
+
+ document.getElementById("reminderStatus").textContent=
+  "Reminder set while this page remains open.";
+
  setTimeout(()=>notify(msg),delay);
 }
 
+// Backup
 function exportData(){
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="my-igcse-study-hub-backup.json";a.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+
+ a.href=url;
+ a.download="my-igcse-study-hub-backup.json";
+ a.click();
+
+ URL.revokeObjectURL(url);
 }
+
 function importData(event){
- const file=event.target.files[0];if(!file)return;
+ const file=event.target.files[0];
+ if(!file)return;
+
  const reader=new FileReader();
+
  reader.onload=()=>{
   try{
    const imported=JSON.parse(reader.result);
-   if(!imported.subjects||!imported.tasks)throw new Error("Invalid backup");
-   data=imported;save();location.reload();
-  }catch(e){alert("That backup file could not be read.")}
+
+   if(!imported.subjects||!imported.tasks){
+    throw new Error("Invalid backup");
+   }
+
+   data=imported;
+   save();
+   location.reload();
+
+  }catch(e){
+   alert("That backup file could not be read.");
+  }
  };
+
  reader.readAsText(file);
 }
+
 function resetProgress(){
  if(!confirm("Are you sure? This will remove your saved subjects, tasks and progress from this browser."))return;
- localStorage.removeItem(KEY);location.reload();
+
+ localStorage.removeItem(KEY);
+ location.reload();
 }
 
-renderDashboard();renderTasks();renderSyllabus();
+save();
+renderDashboard();
+renderTasks();
+renderSyllabus();
 </script>
 </body>
 </html>
